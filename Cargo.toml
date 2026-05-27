@@ -1,0 +1,18 @@
+[package]
+name = "bgustengineer"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.102"
+aws-config = "1.8.17"
+aws-sdk-s3 = "1.133.0"
+datafusion = "53.1.0"
+polars = { version = "0.41.3", features = ["lazy", "parquet", "json", "csv", "serde"] }
+rdkafka = { version = "0.39.0", features = ["cmake-build"] }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.150"
+surrealdb = { version = "3.1.0", features = ["protocol-http"] }
+tokio = { version = "1.52.3", features = ["full"] }
+tokio-util = "0.7.18"
+uuid = { version = "1.23.1", features = ["v4"] }
