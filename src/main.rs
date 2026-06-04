@@ -115,24 +115,10 @@ async fn get_or_load_tokenizer(
     }
 
     println!("🏛️ [ETL] Tokenizer cache miss. Loading model tokenizer '{}'...", model_name);
-    let tok = if model_name == "HuggingFaceTB/SmolLM2-135M-Instruct" {
-        let local_path = std::path::Path::new("models/nlp-core/tokenizer.json");
-        if local_path.exists() {
-            Tokenizer::from_file(local_path)
-                .map_err(|e| anyhow!("Error loading local tokenizer: {}", e))?
-        } else {
-            let api = Api::new()?;
-            let repo = api.model(model_name.to_string());
-            let path = repo.get("tokenizer.json")?;
-            Tokenizer::from_file(path).map_err(|e| anyhow!("Error loading fetched tokenizer: {}", e))?
-        }
-    } else {
-        // Fetch any other Hugging Face tokenizer dynamically
-        let api = Api::new()?;
-        let repo = api.model(model_name.to_string());
-        let path = repo.get("tokenizer.json")?;
-        Tokenizer::from_file(path).map_err(|e| anyhow!("Error loading fetched tokenizer: {}", e))?
-    };
+    let local_path = std::path::Path::new("models/SmolLM2/tokenizer.json");
+    
+    let tok = Tokenizer::from_file(local_path)
+        .map_err(|e| anyhow!("Error loading local tokenizer ({}): {}", local_path.display(), e))?;
 
     guard.insert(model_name.to_string(), tok.clone());
     Ok(tok)
