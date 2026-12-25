@@ -14,16 +14,24 @@ use tokio::sync::Mutex;
 use surrealdb::engine::remote::http::Client;
 use surrealdb::Surreal;
 
+/// Per-tenant ETL tuning rules resolved from SurrealDB (`project_rules`).
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ProjectRules {
+    /// Owning tenant/project this rule set applies to.
     pub project_id: String,
+    /// Lines shorter than this (in bytes) are dropped during cleaning.
     pub min_line_length: usize,
+    /// Substrings (case-insensitive) whose lines are dropped.
     pub exclude_terms: Vec<String>,
+    /// Tokenizer model name used to tokenize the cleaned text.
     pub tokenizer_model: String,
 }
 
+/// Shared, async-safe cache of loaded tokenizers keyed by model name.
 type TokenizerCache = Arc<Mutex<HashMap<String, Tokenizer>>>;
 
+/// Service entry point: connects to SurrealDB and Redpanda, then loops
+/// consuming `crawl_results` and forwarding processed training tasks.
 #[tokio::main]
 async fn main() -> Result<()> {
     println!("🏛️ BGUST Engineer - Dynamic Multi-Tenant ETL Service Starting...");
@@ -110,6 +118,8 @@ async fn main() -> Result<()> {
     }
 }
 
+/// Validates a document id: 1-64 chars of [A-Za-z0-9_-] only (anti
+/// path-traversal) before it is ever used on the filesystem.
 fn validate_doc_id(id: &str) -> Result<()> {
     if !id.is_empty() && id.len() <= 64 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-') {
         Ok(())
@@ -120,6 +130,8 @@ fn validate_doc_id(id: &str) -> Result<()> {
     }
 }
 
+/// Loads the project's rules from SurrealDB, falling back to seeded
+/// defaults when no row exists for `project_id`.
 async fn fetch_project_rules(db: &Surreal<Client>, project_id: &str) -> Result<ProjectRules> {
     let mut query_res = db.query("SELECT * FROM project_rules WHERE project_id = $project_id")
         .bind(("project_id", project_id.to_string()))
@@ -144,6 +156,8 @@ async fn fetch_project_rules(db: &Surreal<Client>, project_id: &str) -> Result<P
     Ok(default_rules)
 }
 
+/// Returns the project tokenizer from the cache, loading it from
+/// `tokenizer_path` off the async runtime on a cache miss.
 async fn get_or_load_tokenizer(
     cache: &TokenizerCache,
     model_name: &str,
@@ -168,6 +182,8 @@ async fn get_or_load_tokenizer(
     Ok(tok)
 }
 
+/// Full ETL pipeline for one crawl payload: validate id, fetch rules,
+/// clean text, tokenize, persist to Parquet and publish `training_tasks`.
 async fn process_and_forward(
     payload: &str,
     db: &Surreal<Client>,
@@ -266,6 +282,8 @@ async fn process_and_forward(
     Ok(())
 }
 
+/// Cleans raw text with Polars: trims, drops short/empty lines and any
+/// line containing an excluded term (case-insensitive).
 fn clean_text_with_polars(content: &str, rules: &ProjectRules) -> Result<String> {
     let lines: Vec<&str> = content.lines()
         .map(|l| l.trim())
@@ -302,6 +320,8 @@ fn clean_text_with_polars(content: &str, rules: &ProjectRules) -> Result<String>
     Ok(cleaned_lines.join("\n"))
 }
 
+/// Writes the tokenized document to `{output_dir}/{id}.parquet` with
+/// tenant metadata columns and returns the written path.
 fn save_to_parquet(
     id: &str,
     client_id: &str,

@@ -1,0 +1,14 @@
+bgustengineer
+Copyright (C) 2026 Benito August (B-GUST) — https://bgustops.com
+
+This program is dual-licensed under the GNU Affero General Public License
+v3 (AGPL-3.0-only) or the B-GUST Commercial License (LicenseRef-Commercial),
+at your option.
+
+SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+
+- AGPL-3.0: see LICENSE (https://www.gnu.org/licenses/agpl-3.0.txt)
+- Commercial: see COMMERCIAL_LICENSE.md (services@bgustops.com)
+
+This product uses SmolLM2 tokenizer artifacts (HuggingFaceTB/SmolLM2),
+subject to their upstream licenses.
