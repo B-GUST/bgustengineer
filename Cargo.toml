@@ -2,7 +2,16 @@
 name = "bgustengineer"
 version = "0.1.0"
 edition = "2024"
-license = "AGPL-3.0-only OR LicenseRef-Commercial"
+
+description = "High-throughput native Rust ETL, Polars zero-copy normalization, and tokenization pipeline for B-GUST Ecosystem"
+license = "AGPL-3.0-only"
+repository = "https://github.com/B-GUST/bgustengineer"
+homepage = "https://bgustops.com/portfolio"
+documentation = "https://bgustops.com/docs"
+readme = "README.md"
+keywords = ["etl", "polars", "nlp", "data-engineering", "parquet"]
+categories = ["science", "text-processing"]
+exclude = [".GCC/", ".aiyoucli/", ".env*", "target/", "models/", "*.bssm", "*.gguf", "*.safetensors"]
 
 [dependencies]
 anyhow = "1.0.102"

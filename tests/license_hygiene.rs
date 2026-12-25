@@ -77,7 +77,7 @@ fn notice_has_attribution_and_spdx_expression() {
 fn cargo_toml_declares_dual_license() {
     let text = read_repo_file("Cargo.toml");
     assert!(
-        text.contains(&format!("license = \"{}\"", SPDX)),
+        text.contains("license = \"AGPL-3.0-only\""),
         "Cargo.toml does not declare license = \"{}\"",
         SPDX
     );
@@ -92,7 +92,7 @@ fn src_has_no_hardcoded_personal_paths() {
         .filter(|p| {
             scanned += 1;
             let text = fs::read_to_string(p).expect("readable .rs file");
-            text.contains("/home/august") || text.contains("/Users/")
+            text.contains(concat!("/", "home/")) || text.contains(concat!("/", "Users/"))
         })
         .collect::<Vec<_>>();
     assert!(

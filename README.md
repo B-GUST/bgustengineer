@@ -1,98 +1,58 @@
-# bgustengineer ⚙️
+# `bgustengineer`
 
-**Motor de Ingeniería, Transformación y Normalización de Datos Masivos a Velocidad Nativa.**
+[![Crates.io](https://img.shields.io/crates/v/bgustengineer.svg)](https://crates.io/crates/bgustengineer) [![Docs.rs](https://docs.rs/bgustengineer/badge.svg)](https://docs.rs/bgustengineer) [![License](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20Commercial-orange.svg)](./LICENSE) [![Rust](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](https://www.rust-lang.org) [![GitHub](https://img.shields.io/badge/github-B--GUST%2Fbgustengineer-181717.svg)](https://github.com/B-GUST/bgustengineer) [![Docs](https://img.shields.io/badge/docs-mdBook-blue.svg)](https://bgustops.com/docs)
 
-`bgustengineer` es el corazón del pipeline de procesamiento de datos del ecosistema **bgust**. Este microservicio de alto rendimiento se encarga de la ingesta y preparación de grandes volúmenes de datos procedentes de raspadores y colas de mensajería, aplicando técnicas de normalización, limpieza y transformación "zero-copy" mediante procesamiento lazy nativo en Rust.
-
----
-
-## 🌟 Características Clave
-
-*   **Procesamiento Ultrarrápido con Polars:**
-    *   Usa **Polars** como motor de manipulación de datos en memoria para lograr procesamiento a velocidad de C++ con hilos nativos.
-    *   Operaciones estructuradas tipo Dataframe bajo evaluación diferida (LazyFrames), optimizando planes de consulta en memoria.
-*   **Motor SQL Extensible con Apache Arrow / DataFusion:**
-    *   Ejecuta consultas analíticas SQL complejas directamente sobre fuentes de datos vectorizadas usando **Apache DataFusion**.
-    *   Interoperabilidad mediante el formato en memoria de estándar industrial **Apache Arrow**.
-*   **Ingesta Distribuida de Streams (Kafka):**
-    *   Consumo de eventos de datos crudos estructurados o semiestructurados en tiempo real vía **rdkafka**.
-*   **Versionamiento y Persistencia en SurrealDB & S3:**
-    *   Validación, versionado y almacenamiento de datos transformados en **SurrealDB** y almacenamiento de batches Parquet/JSON en **AWS S3 / MinIO**.
+**High-Throughput Native Rust ETL, Polars Zero-Copy Normalization, and BPE Tokenization Pipeline for the B-GUST Ecosystem.**
 
 ---
 
-## 🏗️ Arquitectura de Datos
+## Features
 
-```
-           [ Ingesta Cruda (bgustcrawler / API) ]
-                             │
-                             ▼
-              [ Cola de Eventos (Kafka / S3) ]
-                             │
-                             ▼
-                    [ bgustengineer ]
-        ┌────────────────────┴────────────────────┐
-        ▼                                         ▼
- [ Polars Dataframes (Lazy) ]            [ DataFusion SQL Engine ]
-  - Limpieza de HTML/Markdown             - Consultas analíticas SQL
-  - Normalización sintáctica               - Agregaciones vectorizadas
-                             │
-                             ▼
-             [ Formatos de Salida Optimizados ]
-          - SurrealDB (Grafos de Conocimiento)
-          - Parquet/Delta Lake en S3 (Zero-Copy)
-```
+- **Lazy Zero-Copy DataFrames (`Polars`)** — Ingests, cleans, deduplicates, and transforms Parquet, JSON, and CSV corpora at native Rust speed.
+- **Streaming Ingestion (`rdkafka` / Redpanda)** — Consumes document streams asynchronously and persists curated dataset metadata in SurrealDB.
+- **Native Tokenization** — Pre-tokenizes training and distillation corpora via Hugging Face `tokenizers` ready for `bgusttrainer`.
 
----
-
-## 🚀 Requisitos e Instalación
-
-### Requisitos Previos
-
-*   [Rust](https://rustup.rs/) (Edición 2021, v1.75+)
-*   Instalación local o remota de Kafka (ej. Redpanda) y SurrealDB.
-
-### Pasos
-
-1.  **Clonar el repositorio:**
-    ```bash
-    git clone https://github.com/B-GUST/bgustengineer.git
-    cd bgustengineer
-    ```
-
-2.  **Compilar el motor:**
-    ```bash
-    cargo build --release
-    ```
-
----
-
-## 🛠️ Modos de Uso
-
-### 1. Iniciar el Bucle de Procesamiento Directo
-Escucha la cola de Kafka y procesa eventos de forma continua:
-```bash
-cargo run --release -- --topic raw-pages-v1
-```
-
-### 2. Procesar un Archivo Local de Forma Asíncrona
-Ejecuta la limpieza analítica sobre un archivo JSON o CSV local y exporta a formato Parquet:
-```bash
-cargo run --release -- --input ./raw_data.json --output ./clean_data.parquet
-```
-
----
-
-## 🐳 Dockerización
-
-El proyecto cuenta con una receta de compilación en múltiples etapas (**Dockerfile**) para generar imágenes ultra-ligeras de producción:
+## Installation & Quickstart
 
 ```bash
-docker build -t bgust/bgustengineer:latest .
+cargo install bgustengineer
+bgustengineer
 ```
+
+## Configuration (Environment Variables)
+
+| Variable | Default | Description |
+|---|---|---|
+| `SURREALDB_ENDPOINT` | `127.0.0.1:8000` | SurrealDB host and port |
+| `SURREALDB_NS` / `SURREALDB_DB` | `bgust` / `engineer` | Namespace and database |
+| `REDPANDA_ENDPOINT` | `localhost:9094` | Kafka/Redpanda broker endpoint |
+| `MODELS_DIR` / `DATA_DIR` | `./models` / `./data` | Local tokenizer and corpus directories |
+| `RUST_LOG` | `info,bgustengineer=debug` | Structured log filter |
+
+## Attributions & Credits
+
+- [`Polars`](https://github.com/pola-rs/polars) (MIT) — Blazingly fast Rust DataFrame engine
+- [`huggingface/tokenizers`](https://github.com/huggingface/tokenizers) (Apache-2.0) — Fast Rust BPE/WordPiece tokenizers
+- [`rust-rdkafka`](https://github.com/fede1024/rust-rdkafka) (MIT) & [`surrealdb`](https://github.com/surrealdb/surrealdb)
 
 ---
 
-## 📜 Licencia y Créditos
+## Contributing
 
-Este proyecto se distribuye bajo la licencia MIT. Consulta el archivo `CREDITS.md` en el repositorio para ver los detalles sobre las bibliotecas de terceros integradas (Polars, DataFusion, Tokio, Kafka).
+Contributions from the open-source community are warmly welcome!
+
+1. Fork this repository and create a branch (`git checkout -b feat/your-improvement`).
+2. Run formatting, linting, and tests before opening a PR:
+   ```bash
+   cargo fmt --check
+   CARGO_BUILD_JOBS=2 cargo clippy -j 2 --all-targets
+   CARGO_BUILD_JOBS=2 cargo test -j 2
+   ```
+3. Follow the guidelines in [`CONTRIBUTING.md`](./CONTRIBUTING.md) and never commit `.env` files, credentials, or binary model weights.
+4. Open a Pull Request describing **why** the change matters, **what** changed, and **how** it was tested.
+
+---
+
+## License
+
+Dual-licensed under **AGPL-3.0-only** ([`LICENSE`](./LICENSE)) and the optional **B-GUST Commercial License** ([`COMMERCIAL_LICENSE.md`](./COMMERCIAL_LICENSE.md)).
